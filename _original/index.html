@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ágape Veículos</title>
+<meta name="claude:search" content="Protótipo de site da Ágape Veículos, loja de carros, com estoque e preços de exemplo. O visitante gira um carro em 3D, abre portas, troca a cor, busca no estoque, simula parcelas e chama no WhatsApp.">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#0c1734;--navy:#112253;--deep:#0a1536;--warm:#ffc978;--mist:#f1f2f5;--line:#d9d9d9;--gray:#6e6e6e;--ease:cubic-bezier(.2,.7,.2,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Jost,sans-serif;background:var(--mist);color:var(--ink);line-height:1.45;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-weight:300;text-transform:uppercase;letter-spacing:.04em;line-height:1.12}
+h2{font-size:clamp(26px,3.6vw,40px);text-align:center;margin-bottom:28px}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0}a{color:inherit}
+:focus-visible{outline:2px solid #6a8cff;outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 34px;border:1px solid currentColor;text-transform:uppercase;letter-spacing:.1em;font-weight:500;font-size:14px;text-decoration:none;transition:background .3s,color .3s}
+.btn:hover{background:#fff;color:#000;border-color:#fff}
+.btn.solid{background:var(--navy);color:#fff;border-color:var(--navy)}.btn.solid:hover{background:#1d3678;color:#fff}
+.pill{min-height:38px;padding:0 18px;border-radius:64px;border:1px solid var(--line);text-transform:uppercase;font-size:12px;letter-spacing:.06em;transition:background .3s,color .3s}
+.pill[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+section{padding:72px 24px}
+.wrap{max-width:1180px;margin:0 auto}
+.rv{opacity:0;transform:translateY(24px);transition:opacity .8s ease-out,transform .8s ease-out}.rv.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:fixed;inset:0 0 auto 0;height:72px;background:var(--navy);color:#fff;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:0 28px}
+.logo img{height:50px;display:block}
+nav{display:flex;gap:28px;font-size:13px;text-transform:uppercase;letter-spacing:.1em}nav a{text-decoration:none;opacity:.8}nav a:hover{opacity:1}
+@media(max-width:760px){nav{gap:14px;font-size:11px}nav a.opt{display:none}.logo img{height:40px}header{padding:0 16px}}
+</style>
+<header><a class="logo" href="#topo"><img src="logo.png" alt="Ágape Veículos"></a><nav><a href="#estoque">Estoque</a><a href="#parcelas">Parcelas</a><a class="opt" href="#loja">A loja</a><a class="opt" href="#contato">Contato</a></nav></header>
+
+<style>
+#topo{padding:0;height:400vh;position:relative;background:var(--deep);color:#fff}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:radial-gradient(48% 20% at 62% 66%,#3552a666,#0000),linear-gradient(#070e26 0,#0f1d4a 62%,#0a1536 66%,#050a1c 100%);transition:filter .5s}
+#photo{position:absolute;inset:72px 0 0;background:url(loja.jpg) center 30%/cover no-repeat}
+#photo::after{content:"";position:absolute;inset:0;background:radial-gradient(52% 58% at 6% 76%,#0a1536f5 45%,#0a153600),linear-gradient(#0a153600 55%,#0a153699),linear-gradient(90deg,#0a1536cc,#0a153600 42%)}
+.cap.first{top:auto;bottom:100px}.cap.first h1{font-size:clamp(28px,2.9vw,40px);font-weight:300}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}#cv:active{cursor:grabbing}
+.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0a1536d9,#0a153600 54%),linear-gradient(#0a153600 55%,#0a1536e6)}
+.cap{position:absolute;left:clamp(20px,7vw,110px);top:17%;max-width:440px;pointer-events:none;opacity:0;transform:translateY(20px);transition:opacity .6s var(--ease),transform .6s var(--ease);text-shadow:0 1px 18px #0008}
+.cap.on{opacity:1;transform:none;pointer-events:auto}
+.cap h1,.cap h3{font-size:clamp(32px,4.6vw,60px);font-weight:200;margin-bottom:12px}
+.cap p{font-size:17px;font-weight:300;margin-bottom:24px;max-width:360px}
+.tools{position:absolute;left:50%;transform:translateX(-50%);bottom:22px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;width:max-content;max-width:94vw}
+.tools .pill{border-color:#fff6;color:#fff;background:#0a1536aa}.tools .pill[aria-pressed=true]{background:#fff;color:var(--navy)}
+.sw{width:28px;height:28px;border-radius:50%;border:2px solid #fff5}.sw[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px #000 inset}
+.hint{position:absolute;right:22px;top:80px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;opacity:.85;text-align:right;text-shadow:0 1px 8px #000}
+.demo{position:absolute;right:22px;top:100px;font-size:11px;opacity:.75;text-shadow:0 1px 8px #000}
+.skip{position:absolute;right:22px;bottom:80px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;text-underline-offset:5px}
+.bar{position:absolute;left:0;bottom:0;height:3px;background:var(--warm);width:0}
+.nogl .hint,.nogl .tools{display:none}
+@media(max-width:760px){#photo{bottom:auto;height:50%;background-position:center 60%;-webkit-mask:linear-gradient(#000 78%,#0000);mask:linear-gradient(#000 78%,#0000)}#photo::after{display:none}.cap.first{bottom:150px}.cap{top:auto;bottom:150px;left:20px;right:20px}.cap h1,.cap h3{font-size:30px}.cap p{font-size:15px;margin-bottom:14px}.skip{bottom:118px;right:16px;font-size:11px}.hint{display:none}.demo{top:auto;bottom:4px;left:0;right:0;text-align:center;font-size:10px}.shade{background:linear-gradient(#0a153600 40%,#0a1536ee)}}
+</style>
+<section id="topo">
+<div class="stage" id="stage">
+<div id="photo" role="img" aria-label="Fachada da Ágape Veículos"></div>
+<canvas id="cv" aria-label="Carro em 3D. Arraste para girar."></canvas>
+<div class="shade" id="shade"></div>
+<div class="cap first on"><h1>Escolha o seu e venha ver de perto</h1><p>Compra, venda, troca e financiamento.</p><a class="btn" href="#estoque">Ver estoque</a></div>
+<div class="cap"><h3>Olhe de perto</h3><p>Gire o carro, mude o ângulo e acenda os faróis.</p><a class="btn" data-wa="Olá! Quero agendar uma visita para ver o carro de perto.">Agendar visita</a></div>
+<div class="cap"><h3>Cabe o que você leva?</h3><p>Diga o que precisa carregar e a gente indica o carro.</p><a class="btn" data-wa="Olá! Preciso de um carro com bom porta-malas. Podem me indicar?">Pedir indicação</a></div>
+<div class="cap"><h3>Agora é com você</h3><p>Escolha no estoque, simule a parcela e chame com o carro já selecionado.</p><a class="btn" href="#estoque">Escolher meu carro</a></div>
+<div class="hint">Arraste para girar</div><div class="demo">Carros e preços de exemplo</div>
+<a class="skip" href="#estoque">Pular para o estoque</a>
+<div class="tools" role="group" aria-label="Controles do carro">
+<button class="pill" data-view="front" aria-pressed="false">Frente</button>
+<button class="pill" data-view="side" aria-pressed="false">Lado</button>
+<button class="pill" data-view="rear" aria-pressed="false">Traseira</button>
+<button class="pill" id="bLight" aria-pressed="false">Faróis</button>
+<span id="colors" style="display:flex;gap:8px"></span>
+</div>
+<div class="bar" id="bar"></div>
+</div>
+</section>
+
+<style>
+.finder{display:grid;grid-template-columns:2fr 1.4fr;gap:28px;background:#fff;padding:22px 26px;margin-bottom:18px;align-items:end}
+.finder label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--gray);margin-bottom:6px}
+.finder input[type=search]{width:100%;height:44px;border:0;border-bottom:1px solid var(--navy);background:none;font-size:18px}
+input[type=range]{width:100%;accent-color:var(--navy);height:28px}
+.cats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+.count{text-align:center;color:var(--gray);font-size:14px;margin-bottom:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.card{background:#fff;display:flex;flex-direction:column;animation:in .5s var(--ease) both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.ph{aspect-ratio:16/10;background:linear-gradient(#fff 55%,#ececec);position:relative;display:block;width:100%}
+.ph>img{width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease)}.ph:hover img{transform:scale(1.05)}
+.ph>span{position:absolute;left:12px;bottom:10px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--gray)}
+.soon{position:absolute;inset:0;background:var(--navy);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-style:normal;font-size:12px;letter-spacing:.14em;text-transform:uppercase}.soon img{width:46%!important;height:auto!important;opacity:.55}.ph:has(.soon)+.fav{color:#fff}
+.fav{position:absolute;right:10px;top:10px;width:42px;height:42px;font-size:22px;z-index:2;transition:transform .2s}.fav[aria-pressed=true]{transform:scale(1.2)}
+.info{padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
+.info h3{font-size:20px;font-weight:400}
+.chips{display:flex;gap:6px;flex-wrap:wrap;font-size:12px}.chips i{font-style:normal;background:var(--mist);padding:4px 10px}
+.price{font-size:26px;font-weight:300}.price small{display:block;font-size:13px;color:var(--gray)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}.acts .btn{padding:0 8px;font-size:12px}.acts .btn:not(.solid):hover{background:var(--navy);color:#fff;border-color:var(--navy)}
+.empty{text-align:center;padding:40px}
+@media(max-width:760px){.finder{grid-template-columns:1fr;gap:14px}section{padding:64px 16px}}
+</style>
+<style>
+.serv{padding:0;background:var(--deep);color:#fff}
+.serv div{display:grid;grid-template-columns:repeat(4,1fr)}
+.serv a{padding:26px 20px;text-align:center;text-decoration:none;border-bottom:3px solid transparent;transition:border-color .3s,background .3s}
+.serv a:hover{background:var(--navy);border-color:var(--warm)}
+.serv b{display:block;font-weight:500;text-transform:uppercase;letter-spacing:.12em}.serv span{font-size:14px;opacity:.75}
+@media(max-width:760px){.serv div{grid-template-columns:1fr 1fr}.serv{padding:0}}
+</style>
+<section class="serv" aria-label="Serviços"><div>
+<a data-wa="Olá! Quero comprar um carro."><b>Compra</b><span>Quero um carro</span></a>
+<a data-wa="Olá! Quero vender meu carro."><b>Venda</b><span>Quero vender o meu</span></a>
+<a data-wa="Olá! Quero trocar meu carro."><b>Troca</b><span>Meu usado na negociação</span></a>
+<a href="#parcelas"><b>Financiamento</b><span>Simular parcela</span></a>
+</div></section>
+
+<section id="estoque"><div class="wrap">
+<h2 class="rv">Explore o estoque</h2>
+<div class="finder">
+<div><label for="q">Marca ou modelo</label><input type="search" id="q" placeholder="Ex.: SUV turbo"></div>
+<div><label for="max">Até <b id="maxv"></b></label><input type="range" id="max" min="60000" max="180000" step="5000" value="180000"></div>
+</div>
+<div class="cats" id="cats"></div>
+<p class="count" id="count" aria-live="polite"></p>
+<div class="grid" id="grid"></div>
+</div></section>
+
+<style>
+#parcelas{background:var(--navy);color:#fff}
+.sim{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.sim label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.1em;opacity:.7;margin:22px 0 8px}
+.sim select{width:100%;height:48px;background:var(--navy);border:1px solid #5a6a99;padding:0 12px}
+.sim input[type=range]{accent-color:#fff}
+.months{display:flex;gap:8px;flex-wrap:wrap}.months .pill{border-color:#5a6a99}.months .pill[aria-pressed=true]{background:#fff;color:var(--navy)}
+.result{border-left:1px solid #34467c;padding-left:48px}
+.big{font-size:clamp(44px,7vw,84px);font-weight:200;font-variant-numeric:tabular-nums;line-height:1.1}
+.split{height:6px;background:#34467c;margin:20px 0 8px}.split i{display:block;height:100%;background:var(--warm);transition:width .4s var(--ease)}
+.note{font-size:13px;opacity:.65;margin:14px 0 24px}
+@media(max-width:760px){.sim{grid-template-columns:1fr;gap:28px}.result{border-left:0;padding-left:0}}
+</style>
+<section id="parcelas"><div class="wrap">
+<h2 class="rv">Quanto fica por mês</h2>
+<div class="sim">
+<div>
+<label for="sc">Carro</label><select id="sc"></select>
+<label for="down">Entrada: <b id="dv"></b></label><input type="range" id="down" min="0" max="80" step="5" value="30">
+<label>Prazo em meses</label><div class="months" id="months"></div>
+<label for="trade">Seu usado na troca (valor que você imagina)</label><input type="range" id="trade" min="0" max="80000" step="2000" value="0"><b id="tv"></b>
+</div>
+<div class="result">
+<p id="rl"></p><p class="big" id="parc" aria-live="polite"></p>
+<div class="split"><i id="sp"></i></div><p id="fin"></p>
+<p class="note">Simulação com taxa de exemplo de 1,8% ao mês. A parcela real depende da análise de crédito e do banco.</p>
+<a class="btn" id="simwa">Enviar simulação no WhatsApp</a>
+</div>
+</div>
+</div></section>
+
+<style>
+#loja{padding:72px 24px}
+.about{display:grid;grid-template-columns:1fr 1fr;background:#fff}
+.about figure{position:relative;min-height:420px}
+.about figure img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 35%}
+.about .txt{padding:44px 48px;display:flex;flex-direction:column;justify-content:center;gap:20px}
+.about h2{text-align:left;margin:0}
+.about p{font-size:18px;font-weight:300}
+.steps{list-style:none;counter-reset:s}.steps li{counter-increment:s;border-top:1px solid var(--line);padding:14px 0 14px 52px;position:relative}
+.steps li::before{content:"0" counter(s);position:absolute;left:0;font-size:22px;font-weight:200}
+.steps b{display:block;font-weight:500;text-transform:uppercase;letter-spacing:.06em;font-size:14px}
+.about .btn{align-self:flex-start}.about .btn:hover{background:#1d3678;color:#fff}
+@media(max-width:760px){#loja{padding:48px 16px}.about{grid-template-columns:1fr}.about figure{min-height:0;aspect-ratio:4/3}.about .txt{padding:28px 20px}}
+</style>
+<section id="loja"><div class="wrap about rv">
+<figure><img src="loja.jpg" alt="Fachada da Ágape Veículos, azul-marinho e iluminada" loading="lazy"></figure>
+<div class="txt"><h2>Quem somos</h2><p>A Ágape Veículos compra, vende, troca e financia carros. O nosso lema diz o que a gente busca: realizar sonhos e mover histórias.</p>
+<ol class="steps">
+<li><b>Escolha</b>Filtre por preço ou tipo e salve os carros de que gostar.</li>
+<li><b>Chame</b>A mensagem já vai com o carro e a simulação.</li>
+<li><b>Veja de perto</b>Combine o horário da visita e do test drive.</li>
+</ol>
+<a class="btn solid" data-wa="Olá! Quero agendar uma visita à loja.">Agendar visita</a></div>
+</div>
+</section>
+
+<style>
+#contato{background:var(--navy);color:#fff;text-align:center}
+#contato dl{display:flex;justify-content:center;gap:56px;flex-wrap:wrap;margin:0 0 32px}dt{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.6}
+footer{background:var(--deep);color:#a9b3d0;font-size:13px;text-align:center;padding:24px 16px 96px}
+.wa{position:fixed;right:18px;bottom:18px;z-index:25;background:#1faa53;color:#fff;border-radius:64px;min-height:52px;display:flex;align-items:center;gap:8px;padding:0 22px;text-decoration:none;font-weight:500;box-shadow:0 6px 22px #0005}
+.wa.hide{opacity:0;pointer-events:none}
+dialog{color:var(--ink);border:0;padding:0;width:min(560px,94vw);margin:auto;background:#fff}dialog::backdrop{background:#000b}
+dialog img{width:100%;display:block}dialog div{padding:22px}dialog h3{margin-bottom:10px}
+</style>
+<section id="contato"><div class="wrap">
+<h2 class="rv">Venha ver de perto</h2>
+<dl><div><dt>Endereço</dt><dd>Rua de exemplo, 000, sua cidade</dd></div><div><dt>Horário</dt><dd>A definir</dd></div><div><dt>WhatsApp</dt><dd>(00) 00000-0000</dd></div></dl>
+<a class="btn" data-wa="Olá! Vim pelo site e quero falar com um vendedor.">Falar no WhatsApp</a>
+</div></section>
+<footer>Ágape Veículos. Realizando sonhos, movendo histórias. Protótipo com carros e preços de exemplo.<br>Modelo 3D <a href="https://sketchfab.com/3d-models/jeep-renegade-2016-205e0726be3a4970bdd5dfcaeb6b56d9" target="_blank" rel="noopener">Jeep Renegade 2016</a> por sanufojdar0000, licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Cores alteradas.</footer>
+<a class="wa hide" id="wa">WhatsApp</a>
+<dialog id="dlg"><img id="dimg" alt=""><div><h3 id="dt"></h3><p id="dd"></p><p class="price" id="dp" style="margin:12px 0"></p><div class="acts"><button class="btn" id="dclose">Fechar</button><a class="btn solid" id="dwa">Tenho interesse</a></div></div></dialog>
+
+<script>
+/* TROQUE AQUI pelos dados reais da loja */
+const WHATSAPP = ""; /* ex.: 5511999999999 */
+const CARS = [
+ {id:1,n:"Jeep Renegade 1.8 Sport",t:"SUV",y:"2019/2019",km:48200,g:"Automático",p:79900,c:"#ffffff",m:1},
+ {id:2,n:"Jeep Renegade Longitude",t:"SUV",y:"2018/2018",km:62000,g:"Automático",p:74900,c:"#0d0e10",m:1},
+ {id:3,n:"Hatch 1.0",t:"Hatch",y:"2022/2022",km:41300,g:"Manual",p:68900},
+ {id:4,n:"Sedã Executivo 2.0",t:"Sedã",y:"2023/2024",km:28400,g:"Automático",p:129900},
+ {id:5,n:"Sedã 1.6",t:"Sedã",y:"2021/2022",km:57100,g:"Automático",p:84900},
+ {id:6,n:"Hatch Turbo",t:"Hatch",y:"2024/2024",km:9800,g:"Automático",p:96900}
+];
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const brl=v=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
+const link=m=>"https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(m);
+function setWa(a,m){a.href=link(m);a.target="_blank";a.rel="noopener"}
+$$("[data-wa]").forEach(a=>setWa(a,a.dataset.wa));
+
+const RATE=.018, inst=(v,n)=>v<=0?0:v*RATE/(1-Math.pow(1+RATE,-n));
+let cat="Todos", favs=new Set(), shots={};
+try{favs=new Set(JSON.parse(localStorage.getItem("favs")||"[]"))}catch(e){}
+const cats=["Todos","SUV","Sedã","Hatch","Salvos"];
+$("#cats").innerHTML=cats.map(c=>`<button class="pill" data-c="${c}" aria-pressed="${c==cat}"></button>`).join("");
+function labels(){$$("#cats button").forEach(b=>{const c=b.dataset.c;b.textContent=c+" "+(c=="Todos"?CARS.length:c=="Salvos"?favs.size:CARS.filter(x=>x.t==c).length);b.setAttribute("aria-pressed",c==cat)})}
+const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+function render(){
+ const q=norm($("#q").value).split(/\s+/),max=+$("#max").value;$("#maxv").textContent=brl(max);
+ const l=CARS.filter(c=>(cat=="Todos"||(cat=="Salvos"?favs.has(c.id):c.t==cat))&&c.p<=max&&q.every(w=>norm(c.n+" "+c.t+" "+c.g).includes(w)));
+ $("#count").textContent=l.length+(l.length==1?" carro":" carros");
+ $("#grid").innerHTML=l.length?l.map((c,i)=>`<article class="card" style="animation-delay:${i*60}ms">
+ <div style="position:relative"><button class="ph" data-open="${c.id}" aria-label="Ampliar ${c.n}">${c.m?`<img alt="Imagem ilustrativa de ${c.n}" data-img="${c.id}" ${shots[c.id]?`src="${shots[c.id]}"`:""}><span>Imagem ilustrativa</span>`:`<em class="soon"><img src="logo.png" alt="">Foto em breve</em>`}</button><button class="fav" data-fav="${c.id}" aria-pressed="${favs.has(c.id)}" aria-label="Salvar ${c.n}">${favs.has(c.id)?"♥":"♡"}</button></div>
+ <div class="info"><h3>${c.n}</h3><div class="chips"><i>${c.y}</i><i>${c.km.toLocaleString("pt-BR")} km</i><i>${c.g}</i></div>
+ <p class="price">${brl(c.p)}<small>ou 30% de entrada e 48x de ${brl(inst(c.p*.7,48))}*</small></p>
+ <div class="acts"><button class="btn" data-sim="${c.id}">Simular</button><a class="btn solid" target="_blank" rel="noopener" href="${link(`Olá! Tenho interesse no ${c.n} ${c.y}, ${brl(c.p)}. Ainda está disponível?`)}">Tenho interesse</a></div></div></article>`).join("")
+ +`<p style="grid-column:1/-1;font-size:12px;color:var(--gray)">*Exemplo com taxa de 1,8% ao mês, sujeito a análise de crédito.</p>`
+ :`<div class="empty" style="grid-column:1/-1"><p>Nenhum carro com esse filtro.</p><br><a class="btn solid" target="_blank" rel="noopener" href="${link("Olá! Procuro um carro que não achei no site: ")}">Pedir para a loja procurar</a></div>`;
+ labels();
+ const s=CARS.filter(c=>favs.has(c.id));
+ setWa($("#wa"),s.length?"Olá! Gostei destes carros: "+s.map(c=>c.n+" "+c.y).join(", "):"Olá! Vim pelo site e quero falar com um vendedor.");
+ $("#wa").textContent=s.length?`WhatsApp (${s.length} salvo${s.length>1?"s":""})`:"WhatsApp";
+}
+$("#q").oninput=$("#max").oninput=render;
+$("#cats").onclick=e=>{const c=e.target.dataset.c;if(c){cat=c;render()}};
+$("#grid").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.fav){const id=+b.dataset.fav;favs.has(id)?favs.delete(id):favs.add(id);try{localStorage.setItem("favs",JSON.stringify([...favs]))}catch(x){}render()}
+ if(b.dataset.sim){$("#sc").value=b.dataset.sim;sim();$("#parcelas").scrollIntoView()}
+ if(b.dataset.open){const c=CARS.find(x=>x.id==b.dataset.open);$("#dimg").hidden=!shots[c.id];if(shots[c.id])$("#dimg").src=shots[c.id];$("#dt").textContent=c.n;$("#dd").textContent=`${c.y}, ${c.km.toLocaleString("pt-BR")} km, ${c.g}`;$("#dp").textContent=brl(c.p);setWa($("#dwa"),`Olá! Quero ver o ${c.n} ${c.y}.`);$("#dlg").showModal()}
+};
+$("#dclose").onclick=()=>$("#dlg").close();
+
+let n=48,shown=0,raf;
+$("#sc").innerHTML=CARS.map(c=>`<option value="${c.id}">${c.n} (${brl(c.p)})</option>`).join("");
+$("#months").innerHTML=[24,36,48,60].map(m=>`<button class="pill" data-m="${m}">${m}</button>`).join("");
+function sim(){
+ const c=CARS.find(x=>x.id==$("#sc").value),pc=+$("#down").value,d=c.p*pc/100,t=Math.min(+$("#trade").value,c.p-d),f=c.p-d-t,v=inst(f,n);
+ $("#dv").textContent=`${pc}% (${brl(d)})`;$("#tv").textContent=brl(+$("#trade").value);
+ $$("#months button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.m==n));
+ $("#rl").textContent=n+" parcelas de aproximadamente";
+ cancelAnimationFrame(raf);const from=shown,t0=performance.now();
+ (function step(now){const k=Math.min(1,Math.max(0,(now-t0)/400));shown=from+(v-from)*k;$("#parc").textContent=brl(shown);if(k<1)raf=requestAnimationFrame(step)})(t0);
+ $("#sp").style.width=(100*(d+t)/c.p)+"%";$("#fin").textContent=`Entrada e troca: ${brl(d+t)}. A financiar: ${brl(f)}.`;
+ setWa($("#simwa"),`Olá! Simulei o ${c.n} ${c.y}: entrada ${brl(d)}, usado na troca ${brl(t)}, ${n}x de cerca de ${brl(v)}. Podemos conversar?`);
+}
+$("#sc").onchange=$("#down").oninput=$("#trade").oninput=sim;
+$("#months").onclick=e=>{if(e.target.dataset.m){n=+e.target.dataset.m;sim()}};
+render();sim();
+const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add("on")),{threshold:.15});$$(".rv").forEach(e=>io.observe(e));
+addEventListener("scroll",()=>$("#wa").classList.toggle("hide",$("#topo").getBoundingClientRect().bottom>innerHeight*.5),{passive:true});
+</script>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="car.js"></script>
+</body>
+</html>

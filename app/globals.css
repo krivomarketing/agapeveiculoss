@@ -1,0 +1,89 @@
+@import "tailwindcss";
+
+/* scrolly: hero animado pelo scroll (computador). Fora disso é celular: tela única, gira com o dedo.
+   A mesma condição está em lib/car-scene.ts */
+@custom-variant scrolly (@media (min-width: 761px) and (min-height: 501px));
+@custom-variant land (@media (orientation: landscape) and (max-height: 500px));
+
+/* O original considerava "mobile" tudo até 760px; md: passa a começar em 761px */
+@theme {
+  --breakpoint-md: 761px;
+
+  --color-ink: #0c1734;
+  --color-navy: #112253;
+  --color-deep: #0a1536;
+  --color-warm: #ffc978;
+  --color-mist: #f1f2f5;
+  --color-line: #d9d9d9;
+  --color-mute: #6e6e6e;
+
+  --font-sans: var(--font-jost), sans-serif;
+  --ease-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --animate-card-in: card-in 0.5s var(--ease-soft) both;
+  @keyframes card-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+}
+
+@layer base {
+  :root { color-scheme: light; }
+  html { scroll-behavior: smooth; }
+  /* no celular o título da seção ficava embaixo do cabeçalho */
+  @media (max-width: 760px) { html { scroll-padding-top: 16px; } }
+  body {
+    font-family: var(--font-sans);
+    background: var(--color-mist);
+    color: var(--color-ink);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 {
+    font-weight: 300;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    line-height: 1.12;
+    font-size: inherit;
+  }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; background: none; border: 0; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid #6a8cff; outline-offset: 2px; }
+}
+
+@layer components {
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 48px; padding: 0 34px; border: 1px solid currentColor;
+    text-transform: uppercase; letter-spacing: 0.1em; font-weight: 500; font-size: 14px;
+    text-decoration: none; transition: background 0.3s, color 0.3s;
+  }
+  .btn:hover { background: #fff; color: #000; border-color: #fff; }
+  .btn.solid { background: var(--color-navy); color: #fff; border-color: var(--color-navy); }
+  .btn.solid:hover { background: #1d3678; color: #fff; }
+
+  .pill {
+    min-height: 38px; padding: 0 18px; border-radius: 64px; border: 1px solid var(--color-line);
+    text-transform: uppercase; font-size: 12px; letter-spacing: 0.06em;
+    transition: background 0.3s, color 0.3s;
+  }
+  .pill[aria-pressed="true"] { background: var(--color-navy); border-color: var(--color-navy); color: #fff; }
+
+  .rv { opacity: 0; transform: translateY(24px); transition: opacity 0.8s ease-out, transform 0.8s ease-out; }
+  .rv.on { opacity: 1; transform: none; }
+
+  .steps { list-style: none; counter-reset: s; }
+  .steps li { counter-increment: s; border-top: 1px solid var(--color-line); padding: 14px 0 14px 52px; position: relative; }
+  .steps li::before { content: "0" counter(s); position: absolute; left: 0; font-size: 22px; font-weight: 200; }
+  .steps b { display: block; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; font-size: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important; transition: none !important; scroll-behavior: auto !important;
+  }
+  .rv { opacity: 1; transform: none; }
+}
